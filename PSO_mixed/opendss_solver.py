@@ -138,12 +138,29 @@ def solve_circuit(
 
     total_energy = dss.meters.register_values[0]
 
+    soc_break = False
+    
+    for name in dss.monitors.names:
+        if "battery" not in name:
+            continue
+
+        df = dss_tools.results.monitor(name)
+
+        grupos = df[" %kW Stored"].ne(
+            df[" %kW Stored"].shift()
+        ).cumsum()
+
+        if df.groupby(grupos).size().gt(15).any():
+            soc_break = True
+            break
+
     print(f"\n[Solução #{solution_counter}] Fluxo reverso total: {total:.2f}, Fitness: {rpf:.2f}, , Energia: {total_energy:.2f}")
     print(f"Barras da solução: {buses}")
     print(f"Potências da solução: {[round(float(p), 2) for p in powers]}")
     print(f"Convergiu: {"Sim" if status_convergence else "Não"}")
+    print(f"SOC: {'Travou' if soc_break else 'Não travou'}")
 
-    return rpf, status_convergence, total_energy
+    return rpf, status_convergence, total_energy, soc_break
 
 def decide_element(bus: str, buses_df: pd.DataFrame, trafo_df: pd.DataFrame, lines_df: pd.DataFrame) -> tuple:
     bus = bus.split(".")[0]

@@ -14,7 +14,7 @@ N_INT = 5
 N_REAL = 5
 INT_MIN, INT_MAX = 1, len(buses)
 REAL_MIN, REAL_MAX = 0.0, 900.0
-POP_SIZE = 53
+POP_SIZE = 100
 
 # Ordem do vetor X: [5 inteiras | 5 reais]
 INT_IDX = list(range(0, N_INT))
@@ -153,7 +153,7 @@ algorithm = PSO(pop_size=POP_SIZE, w=0.9, c1=2, c2=2, adaptive=False)
 res = minimize(
     problem,
     algorithm,
-    ("n_gen", 377),
+    ("n_gen", 150),
     seed=1,
     verbose=True,
 )

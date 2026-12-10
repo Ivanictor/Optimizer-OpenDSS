@@ -45,13 +45,13 @@ class MyMixedProblem(Problem):
             bus_idx = [int(x[f"bus_{i}"]) for i in range(self.k)]
 
             selected_buses = [self.buses[i] for i in bus_idx]
-            resultado, converged, energy = solve_circuit(dss, selected_buses, powers, trafo_df, buses_df, lines_df)
+            resultado, converged, energy, soc_break = solve_circuit(dss, selected_buses, powers, trafo_df, buses_df, lines_df)
 
             if resultado == 0 or np.isnan(resultado) or np.isinf(resultado):
                 valor_fitness = 1e6
                 fitness.append(1e6)
             
-            elif resultado > -60000:
+            elif resultado > -500:
                 valor_fitness = 1e6
                 fitness.append(1e6)
 
@@ -60,6 +60,10 @@ class MyMixedProblem(Problem):
                 fitness.append(1e6)
 
             elif not converged:
+                valor_fitness = 1e6
+                fitness.append(1e6)
+
+            elif soc_break:
                 valor_fitness = 1e6
                 fitness.append(1e6)
             
